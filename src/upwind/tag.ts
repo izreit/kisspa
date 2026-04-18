@@ -17,7 +17,7 @@ type Kebab<S extends string> =
 
 export namespace Upwind {
   export type ExtendedDOMCSSProperties = {
-    [key in Kebab<keyof Omit<JSXInternal.DOMCSSProperties, number>>]?: Prop<string | null | undefined>;
+    [key in Kebab<keyof Omit<JSXInternal.DOMCSSProperties, number | typeof Symbol.iterator>>]?: Prop<string | null | undefined>;
   } | {
     [key: string]: ExtendedDOMCSSProperties | Prop<string | null | undefined>;
   };
