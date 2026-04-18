@@ -27,6 +27,7 @@ jobs:
       - name: Stat HEAD
         run: |
           npm ci
+          NO_PRINT_STAT=1 npm run build
           node ./scripts/stat.mjs -o ./__stat_after__.json
 
       - name: Fetch base
@@ -35,6 +36,7 @@ jobs:
         run: |
           git checkout origin/${{ github.event.pull_request.base.ref }}
           npm ci
+          NO_PRINT_STAT=1 npm run build
           node ./scripts/stat.mjs -o ./__stat_before__.json
 
       - name: Compare stats

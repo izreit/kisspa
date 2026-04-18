@@ -28,7 +28,9 @@ jobs:
           cache: npm
           registry-url: 'https://registry.npmjs.org'
       - name: Install
-        run: npm ci
+        run: |
+          npm ci
+          npm run build
       - name: Create Release PR or Publish
         id: changesets
         uses: changesets/action@e0145edc7d9d8679003495b11f87bd8ef63c0cba # v1.5.3

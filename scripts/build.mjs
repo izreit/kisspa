@@ -3,6 +3,8 @@ import { rmSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+const printStat = !process.env.NO_PRINT_STAT;
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = relative(process.cwd(), join(__dirname, ".."));
 
@@ -30,3 +32,6 @@ run(`npx tsc -p ${path("tsconfig.build-supplement.json")}`);
 rmSync(path("stat"), { recursive: true, force: true });
 run(`npx vite build -c ${path("vite.config.stat.mts")} --mode html`);
 run(`npx vite build -c ${path("vite.config.stat.mts")} --mode full`);
+
+if (printStat)
+  run(`node ${path("scripts", "stat.mjs")}`);
