@@ -1,8 +1,9 @@
-import { $noel, isJSXElement, type JSXElement, type JSXNode } from "./types.js";
+import { $noel, type Attributes, isJSXElement, type JSXNode } from "./types.js";
 import { isString, objEntries } from "./util.js";
 
 export interface Skeleton {
   el: Node | typeof $noel;
+  // Store actual property paths, including attrs and chs only when crossing a JSX element.
   path: (number | string)[];
 }
 
@@ -31,14 +32,14 @@ function collectSkeletonsImpl(acc: Skeleton[], target: JSXNode | { [key: string]
   if (!isString(name)) {
     parent ? parent.append("") : acc.push({ el: $noel, path });
     for (const [k, v] of objEntries(attrs))
-      collectSkeletonsImpl(acc, v, path.concat(k));
+      collectSkeletonsImpl(acc, v, path.concat("attrs", k));
     for (let i = 0; i < children.length; ++i)
-      collectSkeletonsImpl(acc, children[i], path.concat(i));
+      collectSkeletonsImpl(acc, children[i], path.concat("chs", i));
   } else {
     const e = document.createElement(name);
     parent ? parent.append(e) : acc.push({ el: e, path });
     for (let i = 0; i < children.length; ++i)
-      collectSkeletonsImpl(acc, children[i], path.concat(i), e);
+      collectSkeletonsImpl(acc, children[i], path.concat("chs", i), e);
   }
 }
 
@@ -51,11 +52,9 @@ function collectSkeletons(jnode: JSXNode): Skeleton[] {
 function assignSkeletons(skels: Skeleton[], jnode: JSXNode): void {
   for (let i = 0; i < skels.length; ++i) {
     const { el, path } = skels[i];
-    let node = jnode as JSXElement;
-    for (let j = 0; j < path.length; ++j) {
-      const p = path[j];
-      node = (typeof p === "number") ? node.chs[p] : node.attrs[p];
-    }
+    let node = jnode as Attributes;
+    for (let j = 0; j < path.length; ++j)
+      node = node[path[j]];
     node.el = el;
   }
 }
