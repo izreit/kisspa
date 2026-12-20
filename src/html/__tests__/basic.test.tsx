@@ -174,6 +174,26 @@ describe("basic", () => {
     expect(elem.innerHTML).toBe("<p><span>foo</span></p>");
   });
 
+  it("can have JSX in an array prop", async () => {
+    function List(props: { items: JSXNode[] }): JSX.Element {
+      return <p>{ props.items[0] }</p>;
+    }
+    await root.attach(<List items={[<span>foo</span>]} />);
+    expect(elem.innerHTML).toBe("<p><span>foo</span></p>");
+  });
+
+  it("can reuse skeletons with JSX nested in object and array props", async () => {
+    function Comp(props: { header: { icon: JSXNode }; items: { content: JSXNode }[] }): JSX.Element {
+      return <p>{ props.header.icon }{ props.items[0].content }</p>;
+    }
+    for (const value of ["first", "second"]) {
+      await root.attach(
+        <Comp header={{ icon: <i>icon</i> }} items={[{ content: <span>{value}</span> }]} />
+      );
+      expect(elem.innerHTML).toBe(`<p><i>icon</i><span>${value}</span></p>`);
+    }
+  });
+
   it("can have various values in attrs", async () => {
     function Comp(props: { children: PropChildren }): JSX.Element {
       return <p>{ props.children }<i>zzz</i></p>;
