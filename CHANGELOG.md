@@ -1,5 +1,11 @@
 # kisspa
 
+## 0.19.1
+
+### Patch Changes
+
+- 895b85d: [html] fix error for JSX inside array prop such as `<Component some={[<p/>]}/>`
+
 ## 0.19.0
 
 ### Minor Changes
